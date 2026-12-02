@@ -41,6 +41,11 @@ ARG IR_VERSION=0.4.1
 ARG IR_SHA256_AMD64=6fd9281e538c7b0d6bb6ec39172f6e54a50c4d0c25180269285638e5ecbd2ba2
 ARG IR_SHA256_ARM64=92649e568cb8437fa6a007fd5a27c7a8b600ee529ce47e295064bbac163ab0e8
 ARG JUPYTER_CONSOLE_VERSION=6.6.3
+# dsatcl, to read the book in the terminal (dsatcl/ in the book's repository).
+# Without SHA256 values, the download is checked against the release's SHA256SUMS.
+ARG DSATCL_VERSION=0.1.0
+ARG DSATCL_SHA256_AMD64=00e28ebd9f74b1be04c573caa6748c48bae99d769bf3d5a7cbd66b3b67f94abc
+ARG DSATCL_SHA256_ARM64=c3b1892f00fb9c852b020c8e36caf0eb84726e776754c9b8df8c661c1404f98e
 
 
 # ---------------------------------------------------------------------------
@@ -124,6 +129,29 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
     echo "${sha256}  ir.tar.gz" | sha256sum -c - && \
     mkdir /out && tar -xzf ir.tar.gz -C /out --strip-components 1 && \
     /out/ir --version
+
+
+# ---------------------------------------------------------------------------
+# dsatcl (read the book in the terminal; static binary from the book's releases)
+# ---------------------------------------------------------------------------
+FROM ${UBUNTU} AS dsatcl
+ARG DSATCL_VERSION DSATCL_SHA256_AMD64 DSATCL_SHA256_ARM64 TARGETARCH
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && \
+    case "${TARGETARCH}" in \
+      amd64) target=x86_64-unknown-linux-musl; sha256=${DSATCL_SHA256_AMD64} ;; \
+      arm64) target=aarch64-unknown-linux-musl; sha256=${DSATCL_SHA256_ARM64} ;; \
+      *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac && \
+    url="https://github.com/jeroenjanssens/data-science-at-the-command-line/releases/download/dsatcl-v${DSATCL_VERSION}" && \
+    curl -fsSL -o dsatcl.tar.gz "${url}/dsatcl-${target}.tar.gz" && \
+    if [ -n "${sha256}" ]; then \
+      echo "${sha256}  dsatcl.tar.gz" | sha256sum -c -; \
+    else \
+      curl -fsSL "${url}/SHA256SUMS" | grep " dsatcl-${target}.tar.gz$" | \
+        sed "s/dsatcl-${target}.tar.gz/dsatcl.tar.gz/" | sha256sum -c -; \
+    fi && \
+    mkdir /out && tar -xzf dsatcl.tar.gz -C /out dsatcl && \
+    /out/dsatcl --version
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +281,7 @@ COPY --from=rust /out/bin/xsv /usr/local/bin/
 COPY --from=go /out/ /usr/local/bin/
 COPY --from=node /opt/node /opt/node
 COPY --from=ir /out/ir /out/rx /usr/local/bin/
+COPY --from=dsatcl /out/dsatcl /usr/local/bin/
 COPY files/bin/ /usr/local/bin/
 
 # Versions of the tools that can't report their own, for scripts/readme-tools.zsh
@@ -270,6 +299,7 @@ ENV HOSTNAME=datasciencetoolbox \
     VIRTUAL_ENV=/opt/venv \
     PATH=/opt/venv/bin:/opt/uv/bin:/usr/bin/dsutils:/home/dst/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     RUSH_NO_IR=1 \
+    DSATCL_TOOLBOX=1 \
     LANG=en_US.UTF-8 \
     LC_ALL=en_US.UTF-8
 

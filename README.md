@@ -24,6 +24,12 @@ See [Chapter 2](https://jeroenjanssens.com/dsatcl/chapter-2-getting-started) for
 These are the tools in the latest image.
 The book's [list of command-line tools](https://jeroenjanssens.com/dsatcl/list-of-command-line-tools) explains what each one does.
 
+### Reading the book
+
+| Tool | Version | |
+|---|---|---|
+| dsatcl | 0.1.0 | the book in the terminal, next to the tools: `dsatcl` |
+
 ### Python
 
 | Tool | Version | |

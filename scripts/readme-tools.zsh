@@ -26,6 +26,9 @@ row() { print "| $1 | $2 |${3:+ $3} |" }
 print "These are the tools in the latest image."
 print "The book's [list of command-line tools](https://jeroenjanssens.com/dsatcl/list-of-command-line-tools) explains what each one does."
 
+category "Reading the book"
+row dsatcl "$(ver 'dsatcl --version')" 'the book in the terminal, next to the tools: `dsatcl`'
+
 category Python
 row Python "$(ver 'python --version')" '`python`'
 row uv "$(ver 'uv --version')" '`pip` runs `uv pip`'

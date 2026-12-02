@@ -130,6 +130,11 @@ check 'xmlstarlet' '1' "echo '<a><b>1</b></a>' | xmlstarlet sel -t -v '/a/b'"
 
 print '== Chapter 6 and 7'
 check 'make' 'GNU Make' 'make --version'
+# The book in the terminal
+check 'dsatcl --version' 'book last updated' 'dsatcl --version'
+check 'dsatcl cat' 'Scrubbing Data' 'dsatcl cat 5 --color never | head -n 3'
+check 'dsatcl search' 'csvsql' 'dsatcl search csvsql -n 1'
+
 check 'xsv select' 'tip,bill' 'xsv select tip,bill tips.csv | head -n 1'
 check 'xsv count' '7' 'xsv count tips.csv'
 check 'csvstat' 'Unique values' 'csvstat tips.csv -c bill'
